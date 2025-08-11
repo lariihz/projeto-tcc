@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>FundVerso - A Evolução da Gestão de Estoque</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="https://unpkg.com/aos@next/dist/aos.css" />
+
+  <style>
+    /* ===================================================================
+       1. Variáveis Globais e Reset
+       =================================================================== */
+    :root {
+      --azul-eletrico: #00aaff;
+      --azul-fundo-escuro: #0d1a2e;
+      --azul-fundo-medio: #1a293f;
+      --cinza-texto-claro: #cdd5e0;
+      --cinza-texto-medio: #a0aec0;
+      --branco: #ffffff;
+      --sombra-brilhante: 0 0 25px rgba(0, 170, 255, 0.3);
+      --radius-padrao: 12px;
+      --radius-card: 20px;
+      --header-height: 85px;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: var(--header-height);
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background-color: var(--azul-fundo-escuro);
+      color: var(--cinza-texto-claro);
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    a {
+      text-decoration: none;
+      color: inherit;
+    }
+
+    ul {
+        list-style: none;
+    }
+
+    /* ===================================================================
+       2. Efeitos Visuais e Estilos Gerais
+       =================================================================== */
+    .background-glow {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: radial-gradient(circle at 50% 50%, rgba(0, 170, 255, 0.1), transparent 40%);
+      pointer-events: none;
+      z-index: -1;
+      transition: transform 0.2s ease-out;
+    }
+
+    .section-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 120px 20px;
+    }
+    
+    .section-title {
+      font-size: 2.8rem;
+      font-weight: 600;
+      color: var(--branco);
+      margin-bottom: 15px;
+      text-align: center;
+    }
+
+    .section-subtitle {
+      font-size: 1.1rem;
+      color: var(--cinza-texto-medio);
+      max-width: 600px;
+      margin: 0 auto 60px auto;
+      text-align: center;
+    }
+
+    /* ===================================================================
+       3. Cabeçalho (Header) e Navegação
+       =================================================================== */
+    header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      background: transparent;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 40px;
+      height: var(--header-height);
+      z-index: 1000;
+      transition: background-color 0.3s ease, box-shadow 0.3s ease, height 0.3s ease;
+    }
+
+    header.scrolled {
+      background-color: rgba(13, 26, 46, 0.85);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+      height: 70px;
+    }
+
+    header .logo {
+      font-size: 28px;
+      font-weight: 600;
+      color: var(--branco);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    nav {
+      display: flex;
+      gap: 15px;
+    }
+
+    nav a {
+      color: var(--cinza-texto-claro);
+      font-weight: 500;
+      font-size: 16px;
+      padding: 8px 16px;
+      position: relative;
+      transition: color 0.3s ease;
+    }
+
+    nav a::after {
+      content: '';
+      position: absolute;
+      width: 0;
+      height: 2px;
+      bottom: 0;
+      left: 50%;
+      background-color: var(--azul-eletrico);
+      transition: all 0.3s cubic-bezier(0.19, 1, 0.22, 1);
+      transform: translateX(-50%);
+    }
+
+    nav a:hover,
+    nav a.active {
+      color: var(--branco);
+    }
+
+    nav a:hover::after,
+    nav a.active::after {
+      width: 100%;
+    }
+
+    .login-button {
+      background-color: var(--azul-eletrico);
+      color: var(--branco);
+      padding: 10px 25px;
+      border-radius: 50px;
+      font-weight: 500;
+      transition: all 0.3s ease;
+      border: 1px solid var(--azul-eletrico);
+    }
+
+    .login-button:hover {
+      background-color: transparent;
+      color: var(--azul-eletrico);
+      transform: scale(1.05);
+    }
+
+    #menuToggle,
+    #menuToggleLabel,
+    .mobile-nav {
+      display: none;
+    }
+
+    /* ===================================================================
+       4. Seção Hero
+       =================================================================== */
+    .hero {
+      min-height: 100vh;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: var(--header-height) 40px 40px;
+      overflow: hidden;
+      background-image: linear-gradient(rgba(13, 26, 46, 0.9), rgba(13, 26, 46, 0.9)), url('https://images.pexels.com/photos/3184418/pexels-photo-3184418.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2');
+      background-size: cover;
+      background-position: center center;
+      background-attachment: fixed;
+      background-repeat: no-repeat;
+    }
+
+    .hero-text {
+      max-width: 700px;
+      text-align: center;
+      z-index: 2;
+    }
+
+    .hero-text h1 {
+      font-size: 4rem;
+      font-weight: 700;
+      color: var(--branco);
+      line-height: 1.2;
+      margin-bottom: 20px;
+    }
+
+    .hero-text .sub-headline {
+      font-size: 1.2rem;
+      color: var(--cinza-texto-claro);
+      margin-bottom: 30px;
+      max-width: 500px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .tagline {
+      font-size: 2rem;
+      font-weight: 500;
+      color: var(--azul-eletrico);
+      margin-bottom: 40px;
+      min-height: 3rem;
+    }
+
+    .tagline .cursor {
+      display: inline-block;
+      background-color: var(--azul-eletrico);
+      width: 3px;
+      animation: blink 1s infinite;
+    }
+
+    @keyframes blink {
+      50% {
+        background-color: transparent;
+      }
+    }
+
+    .cta-button {
+      padding: 16px 40px;
+      background: var(--azul-eletrico);
+      border: none;
+      border-radius: 50px;
+      color: var(--branco);
+      font-weight: 600;
+      font-size: 1.1rem;
+      cursor: pointer;
+      box-shadow: var(--sombra-brilhante);
+      transition: all 0.3s ease;
+    }
+
+    .cta-button:hover,
+    .cta-button:focus {
+      transform: translateY(-5px) scale(1.05);
+      box-shadow: 0 0 35px rgba(0, 170, 255, 0.5);
+    }
+    
+    /* ===================================================================
+       5. Seção Plataforma
+       =================================================================== */
+    .platform-section {
+        display: grid;
+        grid-template-columns: 1fr 1.2fr;
+        gap: 60px;
+        align-items: center;
+    }
+
+    .platform-list .platform-item {
+        padding: 25px;
+        border-radius: var(--radius-padrao);
+        margin-bottom: 15px;
+        cursor: pointer;
+        border-left: 3px solid transparent;
+        transition: background-color 0.3s ease, border-color 0.3s ease;
+    }
+
+    .platform-list .platform-item.active {
+        background-color: var(--azul-fundo-medio);
+        border-left-color: var(--azul-eletrico);
+    }
+    .platform-list .platform-item:not(.active):hover {
+        background-color: rgba(26, 41, 63, 0.5); 
+    }
+
+    .platform-item h3 {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        font-size: 1.3rem;
+        color: var(--branco);
+        margin-bottom: 8px;
+    }
+    .platform-item h3 svg {
+        width: 24px;
+        height: 24px;
+        color: var(--azul-eletrico);
+        flex-shrink: 0;
+    }
+    .platform-item p {
+        color: var(--cinza-texto-medio);
+        padding-left: 39px; 
+    }
+
+    .platform-image-wrapper {
+        position: relative;
+        border-radius: var(--radius-card);
+        overflow: hidden;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+        height: 450px;
+    }
+
+    .platform-image-wrapper img {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        opacity: 0;
+        transition: opacity 0.5s ease-in-out, transform 0.5s ease-in-out;
+        transform: scale(1.05);
+    }
+
+    .platform-image-wrapper img.active {
+        opacity: 1;
+        transform: scale(1);
+    }
+    
+    /* ===================================================================
+       5.5. Seção Inteligência Estratégica (NOVO)
+       =================================================================== */
+    .work-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 30px;
+    }
+
+    .work-card {
+      background-color: var(--azul-fundo-medio);
+      padding: 35px 30px;
+      border-radius: var(--radius-card);
+      text-align: center;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      border: 1px solid transparent;
+    }
+
+    .work-card:hover {
+      transform: translateY(-8px);
+      box-shadow: var(--sombra-brilhante);
+      border-color: rgba(0, 170, 255, 0.3);
+    }
+
+    .work-card .icon-wrapper {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background-color: rgba(0, 170, 255, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 25px;
+    }
+
+    .work-card .icon-wrapper svg {
+      width: 28px;
+      height: 28px;
+      color: var(--azul-eletrico);
+    }
+
+    .work-card h3 {
+      font-size: 1.4rem;
+      color: var(--branco);
+      margin-bottom: 12px;
+      font-weight: 600;
+    }
+
+    .work-card p {
+      color: var(--cinza-texto-medio);
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+
+
+    /* ===================================================================
+       6. Seção de Contato
+       =================================================================== */
+    .contact-grid {
+        display: grid;
+        grid-template-columns: 1fr 1.2fr;
+        gap: 60px;
+        background-color: var(--azul-fundo-medio);
+        padding: 60px;
+        border-radius: var(--radius-card);
+        align-items: center;
+    }
+    
+    .contact-info h3 {
+        font-size: 2.2rem;
+        color: var(--branco);
+        margin-bottom: 15px;
+        line-height: 1.3;
+    }
+
+    .contact-info p {
+        font-size: 1rem;
+        color: var(--cinza-texto-medio);
+        margin-bottom: 30px;
+    }
+
+    .contact-info .info-item {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 20px;
+    }
+
+    .contact-info .info-item svg {
+        width: 22px;
+        height: 22px;
+        color: var(--azul-eletrico);
+        flex-shrink: 0;
+    }
+    
+    .contact-info .info-item a {
+        font-size: 1rem;
+        color: var(--cinza-texto-claro);
+        transition: color 0.3s ease;
+    }
+    .contact-info .info-item a:hover {
+        color: var(--azul-eletrico);
+    }
+    
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    
+    form input, form textarea {
+      width: 100%;
+      padding: 15px 20px;
+      font-size: 1rem;
+      border-radius: var(--radius-padrao);
+      border: 1px solid var(--azul-fundo-escuro);
+      background: var(--azul-fundo-escuro);
+      color: var(--cinza-texto-claro);
+      font-family: 'Poppins', sans-serif;
+      transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+    
+    form input::placeholder, form textarea::placeholder {
+      color: var(--cinza-texto-medio);
+    }
+    
+    form input:focus, form textarea:focus {
+      outline: none;
+      border-color: var(--azul-eletrico);
+      box-shadow: 0 0 10px rgba(0, 170, 255, 0.3);
+    }
+    
+    form textarea {
+      min-height: 150px;
+      resize: vertical;
+    }
+    
+    /* ===================================================================
+       7. Rodapé (Footer)
+       =================================================================== */
+    footer {
+      background: #081221;
+      color: var(--cinza-texto-medio);
+      padding: 80px 20px 40px;
+    }
+    .footer-grid {
+        display: grid;
+        grid-template-columns: 2fr 1fr 1fr 1fr;
+        gap: 40px;
+        max-width: 1200px;
+        margin: 0 auto 60px;
+        text-align: left;
+    }
+    .footer-col h4 {
+        color: var(--branco);
+        font-size: 1.2rem;
+        margin-bottom: 20px;
+    }
+    .footer-col p, .footer-col a {
+        color: var(--cinza-texto-medio);
+        font-size: 1rem;
+        margin-bottom: 12px;
+        display: block;
+        transition: color 0.3s ease;
+    }
+    .footer-col a:hover { color: var(--azul-eletrico); }
+    .social-icons {
+        display: flex;
+        gap: 15px;
+        margin-top: 20px;
+    }
+    .social-icons a { padding: 8px; background: var(--azul-fundo-medio); border-radius: 50%; display: flex; align-items: center; justify-content: center; transition: transform 0.2s ease;}
+    .social-icons a:hover { transform: scale(1.1); }
+    .social-icons svg { width: 20px; height: 20px; }
+
+    .footer-bottom {
+        max-width: 1200px;
+        margin: 0 auto;
+        text-align: center;
+        padding-top: 40px;
+        border-top: 1px solid var(--azul-fundo-medio);
+        font-size: 0.9rem;
+    }
+    .footer-bottom p { margin-bottom: 5px; }
+    
+    /* ===================================================================
+       8. Modal e Voltar ao Topo
+       =================================================================== */
+    .back-to-top {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      background-color: var(--azul-eletrico);
+      color: var(--branco);
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      cursor: pointer;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(20px);
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(0, 170, 255, 0.3);
+    }
+    .back-to-top.show {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+    .back-to-top:hover {
+      transform: scale(1.1);
+      box-shadow: 0 6px 20px rgba(0, 170, 255, 0.4);
+    }
+    .back-to-top svg {
+      width: 24px;
+      height: 24px;
+    }
+
+    .modal {
+      position: fixed;
+      z-index: 2000;
+      left: 0; top: 0;
+      width: 100%; height: 100%;
+      background-color: rgba(0, 0, 0, 0.7);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.3s ease, visibility 0s 0.3s;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .modal.show { opacity: 1; visibility: visible; transition: opacity 0.3s ease; }
+    .modal-content {
+      background-color: var(--azul-fundo-medio);
+      padding: 40px; border-radius: var(--radius-card); width: 90%; max-width: 500px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5); text-align: center; position: relative;
+      border: 1px solid var(--azul-eletrico); transform: translateY(-30px); transition: transform 0.3s ease;
+    }
+    .modal.show .modal-content { transform: translateY(0); }
+    .modal-content .icon { width: 60px; height: 60px; color: var(--azul-eletrico); margin: 0 auto 20px; }
+    .modal-content h3 { color: var(--branco); font-size: 1.8rem; margin-bottom: 15px; }
+    .modal-content p { font-size: 1.1rem; color: var(--cinza-texto-claro); margin-bottom: 30px; }
+    .close-button {
+      position: absolute; top: 15px; right: 15px; background: none; border: none;
+      cursor: pointer; color: var(--cinza-texto-medio); font-size: 2rem;
+      line-height: 1; transition: color 0.3s, transform 0.3s;
+    }
+    .close-button:hover { color: var(--branco); transform: rotate(90deg); }
+
+    /* ===================================================================
+       9. Responsividade
+       =================================================================== */
+    @media (max-width: 992px) {
+      .hero-text h1 { font-size: 3rem; }
+      .platform-section, .contact-grid { grid-template-columns: 1fr; }
+      .platform-image-wrapper { height: 350px; margin-top: 40px; }
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+      .work-cards { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 768px) {
+      header { padding: 0 20px; }
+      .header-right nav, .header-right .login-button { display: none; }
+      #menuToggleLabel {
+        display: flex; flex-direction: column; justify-content: space-around;
+        width: 28px; height: 24px; cursor: pointer; z-index: 1001;
+      }
+      #menuToggleLabel span {
+        display: block; width: 100%; height: 3px;
+        background: white; border-radius: 2px;
+        transition: all 0.3s cubic-bezier(0.19, 1, 0.22, 1);
+        transform-origin: center;
+      }
+      #menuToggle:checked + #menuToggleLabel span:nth-child(1) { transform: translateY(8.5px) rotate(45deg); }
+      #menuToggle:checked + #menuToggleLabel span:nth-child(2) { opacity: 0; }
+      #menuToggle:checked + #menuToggleLabel span:nth-child(3) { transform: translateY(-8.5px) rotate(-45deg); }
+
+      .mobile-nav {
+        display: flex; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+        background: var(--azul-fundo-escuro); flex-direction: column; align-items: center;
+        justify-content: center; gap: 30px; transform: translateX(-100%);
+        transition: transform 0.3s ease-out; z-index: 999;
+      }
+      #menuToggle:checked ~ .mobile-nav { transform: translateX(0); }
+      .mobile-nav a { font-size: 1.5rem; }
+      
+      .hero { padding: var(--header-height) 20px 40px; }
+      .hero-text h1 { font-size: 2.5rem; }
+      .tagline { font-size: 1.8rem; }
+      .section-title { font-size: 2.2rem; }
+      .footer-grid { grid-template-columns: 1fr; }
+      .contact-grid { padding: 40px 20px; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="background-glow"></div>
+
+  <header id="header">
+    <div class="logo">FundVerso</div>
+    <div class="header-right">
+      <nav id="nav-menu">
+        <a href="#hero" class="nav-link">Início</a>
+        <a href="#plataforma" class="nav-link">A Plataforma</a>
+        <a href="#confianca" class="nav-link">Inteligência</a>
+        <a href="#contato" class="nav-link">Contato</a>
+      </nav>
+      <a href="login.html" class="login-button">Login</a>
+    </div>
+    <input type="checkbox" id="menuToggle" />
+    <label for="menuToggle" id="menuToggleLabel"><span></span><span></span><span></span></label>
+    <nav id="nav-menu-mobile" class="mobile-nav"></nav>
+  </header>
+
+  <main>
+    <section id="hero" class="hero" role="banner">
+      <div class="hero-text" data-aos="fade-up">
+        <h1>A Evolução da Gestão de Estoque</h1>
+        <p class="sub-headline">Transforme dados em decisões, complexidade em simplicidade e perdas em lucro.</p>
+        <h2 class="tagline"><span id="type-text"></span><span class="cursor">&nbsp;</span></h2>
+        <a href="#contato" class="cta-button">Fale Conosco</a>
+      </div>
+    </section>
+
+    <section id="plataforma" class="section-container">
+      <h2 class="section-title" data-aos="fade-up">A Plataforma Definitiva para seu Estoque</h2>
+      <p class="section-subtitle" data-aos="fade-up" data-aos-delay="100">
+        Uma solução centralizada que conecta cada ponto da sua operação com inteligência, precisão e uma interface intuitiva.
+      </p>
+      
+      <div class="platform-section">
+        <div class="platform-list" data-aos="fade-right">
+            <div class="platform-item active" data-target="visao">
+                <h3>
+                    <svg class="icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 15.857A9.954 9.954 0 012 12c0-1.605.368-3.12.996-4.486M21.964 15.857A9.954 9.954 0 0022 12c0-1.605-.368-3.12-.996-4.486M12 18.75a9.954 9.954 0 01-5.964-1.928m11.928 0a9.954 9.954 0 00-5.964-1.928M12 5.25a9.954 9.954 0 015.964 1.928M18.036 9.514a9.954 9.954 0 00-5.964-1.928M5.964 9.514a9.954 9.954 0 015.964-1.928m0 10.5a9.954 9.954 0 00-5.964-1.928m11.928 0a9.954 9.954 0 01-5.964-1.928" /></svg>
+                    Visão 360° do Estoque
+                </h3>
+                <p>Tenha uma visão consolidada de todos os seus produtos em tempo real.</p>
+            </div>
+            <div class="platform-item" data-target="automacao">
+                <h3>
+                    <svg class="icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 12h16.5m-16.5 3.75h16.5M3.75 19.5h16.5M5.625 4.5h12.75a1.875 1.875 0 010 3.75H5.625a1.875 1.875 0 010-3.75z" /></svg>
+                    Automação de Ordens
+                </h3>
+                <p>Gere ordens de compra automáticas com base em dados e previsões.</p>
+            </div>
+            <div class="platform-item" data-target="integracao">
+                <h3>
+                    <svg class="icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M13.19 8.688a4.5 4.5 0 011.242 7.244l-4.5 4.5a4.5 4.5 0 01-6.364-6.364l1.757-1.757m13.35-.622l1.757-1.757a4.5 4.5 0 00-6.364-6.364l-4.5 4.5a4.5 4.5 0 001.242 7.244" /></svg>
+                    Integração Transparente
+                </h3>
+                <p>Conecte o FundVerso facilmente ao seu sistema ERP existente.</p>
+            </div>
+        </div>
+      <div class="platform-image-wrapper" data-aos="fade-left">
+    <img src="dashboard.png" alt="Visão 360 do Estoque" id="visao" class="active">
+    <img src="entrada.png" alt="Automação de Ordens" id="automacao">
+    <img src="relatorio.png" alt="Integração Transparente" id="integracao">
+</div>
+      </div>
+    </section>
+
+    <section id="confianca" class="section-container">
+      <h2 class="section-title" data-aos="fade-up">Inteligência Estratégica</h2>
+      <p class="section-subtitle" data-aos="fade-up" data-aos-delay="100">
+        Nossa abordagem combina inovação e tecnologia para transformar a gestão do seu estoque em uma vantagem competitiva.
+      </p>
+      <div class="work-cards">
+        <div class="work-card" data-aos="fade-up" data-aos-delay="100">
+          <div class="icon-wrapper"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.6" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6a7.5 7.5 0 100 15 7.5 7.5 0 000-15z" /><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.2-5.2" /></svg></div>
+          <h3>Análise Preditiva</h3>
+          <p>Utilizamos IA para analisar padrões e prever demandas futuras, otimizando suas compras e evitando excesso de estoque.</p>
+        </div>
+        <div class="work-card" data-aos="fade-up" data-aos-delay="200">
+          <div class="icon-wrapper"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.6" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z" /></svg></div>
+          <h3>Automação Inteligente</h3>
+          <p>Automatize tarefas repetitivas, como ordens de reposição e alertas de estoque baixo, liberando sua equipe para focar no estratégico.</p>
+        </div>
+        <div class="work-card" data-aos="fade-up" data-aos-delay="300">
+          <div class="icon-wrapper"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.6" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M7.5 14.25v2.25m3-4.5v4.5m3-6.75v6.75m3-9v9M6 20.25h12A2.25 2.25 0 0020.25 18V6A2.25 2.25 0 0018 3.75H6A2.25 2.25 0 003.75 6v12A2.25 2.25 0 006 20.25z" /></svg></div>
+          <h3>Dashboards Visuais</h3>
+          <p>Disponibilizamos ferramentas visuais e intuitivas que transformam dados complexos em insights claros e acionáveis.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="contato" class="section-container section-alternate">
+      <h2 class="section-title" data-aos="fade-up">Fale Conosco</h2>
+      <p class="section-subtitle" data-aos="fade-up" data-aos-delay="100">
+        Nossa equipe está pronta para ajudar. Preencha o formulário e entraremos em contato o mais breve possível.
+      </p>
+      <div class="contact-grid" data-aos="fade-up" data-aos-delay="200">
+          <div class="contact-info">
+              <h3>Informações de Contato</h3>
+              <p>Você também pode nos encontrar através destes canais. Estamos ansiosos para conversar sobre como podemos ajudar seu negócio.</p>
+              <div class="info-item">
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" /></svg>
+                  <a href="mailto:contato@fundverso.com">contato@fundverso.com</a>
+              </div>
+              <div class="info-item">
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 6.75z" /></svg>
+                  <a href="tel:+5531999998888">+55 (31) 99999-8888</a>
+              </div>
+              <div class="info-item">
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" /></svg>
+                  <span>Belo Horizonte, MG - Brasil</span>
+              </div>
+          </div>
+          <form id="contactForm">
+            <input type="text" name="name" placeholder="Seu nome completo" required>
+            <input type="email" name="email" placeholder="Seu e-mail" required>
+            <textarea name="message" placeholder="Digite sua dúvida ou mensagem aqui..." required></textarea>
+            <button type="submit" class="cta-button">Enviar Mensagem</button>
+          </form>
+      </div>
+    </section>
+  </main>
+  
+  <a href="#hero" class="back-to-top" aria-label="Voltar ao topo">
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 15.75l7.5-7.5 7.5 7.5" />
+    </svg>
+  </a>
+
+  <footer>
+    <div class="footer-grid">
+        <div class="footer-col">
+            <h4>FundVerso</h4>
+            <p>Transformando a complexidade do estoque em simplicidade e lucro através da tecnologia.</p>
+        </div>
+        <div class="footer-col">
+            <h4>Navegação</h4>
+            <a href="#hero">Início</a>
+            <a href="#plataforma">A Plataforma</a>
+            <a href="#confianca">Inteligência</a>
+            <a href="#contato">Contato</a>
+        </div>
+        <div class="footer-col">
+            <h4>Legal</h4>
+            <a href="#">Política de Privacidade</a>
+            <a href="#">Termos de Uso</a>
+        </div>
+        <div class="footer-col">
+            <h4>Siga-nos</h4>
+            <div class="social-icons">
+                <a href="#" aria-label="LinkedIn"><svg fill="currentColor" viewBox="0 0 24 24"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg></a>
+                <a href="#" aria-label="Twitter"><svg fill="currentColor" viewBox="0 0 24 24"><path d="M24 4.557c-.883.392-1.832.656-2.828.775 1.017-.609 1.798-1.574 2.165-2.724-.951.564-2.005.974-3.127 1.195-.897-.957-2.178-1.555-3.594-1.555-3.179 0-5.515 2.966-4.797 6.045-4.091-.205-7.719-2.165-10.148-5.144-.424.727-.666 1.581-.666 2.477 0 1.645.835 3.16 2.109 4.015-.783-.025-1.517-.24-2.158-.592v.058c0 2.302 1.635 4.219 3.801 4.653-.398.108-.822.166-1.258.166-.305 0-.6-.028-.89-.084.606 1.886 2.366 3.265 4.453 3.303-1.625 1.272-3.674 2.029-5.908 2.029-.382 0-.76-.022-1.13-.066 2.101 1.349 4.594 2.138 7.28 2.138 8.718 0 13.488-7.227 13.488-13.489 0-.205-.005-.409-.013-.612.926-.669 1.725-1.503 2.357-2.449z"/></svg></a>
+            </div>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <p>© 2025 FundVerso. Todos os direitos reservados.</p>
+        <p>Desenvolvido como projeto de TCC.</p>
+    </div>
+  </footer>
+
+  <div id="modalFeedback" class="modal">
+    <div class="modal-content">
+        <button class="close-button" aria-label="Fechar">&times;</button>
+        <svg class="icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+        <h3 id="modalTitle"></h3>
+        <p id="modalDesc"></p>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/aos@next/dist/aos.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+
+      // --- 1. INICIALIZAÇÃO DE BIBLIOTECAS ---
+      AOS.init({
+        duration: 800,
+        once: true,
+        offset: 50,
+        disable: 'mobile'
+      });
+
+      // --- 2. EFEITOS VISUAIS DA UI ---
+      const glow = document.querySelector('.background-glow');
+      if (glow) {
+        document.body.addEventListener('mousemove', (e) => {
+            const { clientX, clientY } = e;
+            glow.style.transform = `translate(${clientX - (window.innerWidth/2)}px, ${clientY - (window.innerHeight/2)}px)`;
+        });
+      }
+
+      const typeTextElement = document.getElementById('type-text');
+      if(typeTextElement) {
+        const words = ["Controle Preditivo.", "Inteligência Automatizada.", "Inovação para o Seu Negócio."];
+        let i = 0, j = 0, isDeleting = false;
+        function typeEffect() {
+          const word = words[i];
+          const typeSpeed = isDeleting ? 60 : 120;
+          
+          typeTextElement.textContent = word.substring(0, j);
+
+          if (!isDeleting && j < word.length) {
+            j++;
+          } else if (isDeleting && j > 0) {
+            j--;
+          } else {
+            isDeleting = !isDeleting;
+            if (!isDeleting) {
+              i = (i + 1) % words.length;
+            }
+          }
+          const delay = (isDeleting && j === 0) ? 1200 : (j === word.length ? 2000 : typeSpeed);
+          setTimeout(typeEffect, delay);
+        }
+        typeEffect();
+      }
+
+      // --- 3. FUNCIONALIDADES DE NAVEGAÇÃO E INTERAÇÃO ---
+      const header = document.getElementById('header');
+      if (header) {
+        window.addEventListener('scroll', () => {
+          header.classList.toggle('scrolled', window.scrollY > 50);
+        });
+      }
+
+      const desktopNav = document.getElementById('nav-menu');
+      const mobileNavContainer = document.getElementById('nav-menu-mobile');
+      const menuToggle = document.getElementById('menuToggle');
+      if (desktopNav && mobileNavContainer && menuToggle) {
+          mobileNavContainer.innerHTML = desktopNav.innerHTML;
+          // Adiciona o evento de clique nos links do menu móvel para fechar o menu
+          document.querySelectorAll('.mobile-nav .nav-link').forEach(link => {
+              link.addEventListener('click', () => {
+                  menuToggle.checked = false;
+              });
+          });
+      }
+
+      const navLinks = document.querySelectorAll('.nav-link');
+      if(navLinks.length > 0) {
+        window.addEventListener('scroll', () => {
+          let fromTop = window.scrollY + header.offsetHeight + 50;
+          let currentActive = null;
+
+          navLinks.forEach(link => {
+            let section = document.querySelector(link.getAttribute('href'));
+            if (section && section.offsetTop <= fromTop && section.offsetTop + section.offsetHeight > fromTop) {
+              currentActive = link;
+            }
+          });
+
+          navLinks.forEach(link => link.classList.remove('active'));
+          if (currentActive) {
+            currentActive.classList.add('active');
+          } else if (window.scrollY < 400) { 
+            document.querySelector('.nav-link[href="#hero"]')?.classList.add('active');
+          }
+        });
+      }
+      
+      // --- 4. LÓGICA DO MODAL E FORMULÁRIO DE CONTATO ---
+      const contactForm = document.getElementById('contactForm');
+      const modal = document.getElementById('modalFeedback');
+      const modalTitle = document.getElementById('modalTitle');
+      const modalDesc = document.getElementById('modalDesc');
+      const closeButton = document.querySelector('.close-button');
+
+      function openModal(title, description) {
+        modalTitle.textContent = title;
+        modalDesc.textContent = description;
+        modal.classList.add('show');
+      }
+
+      function closeModal() {
+        modal.classList.remove('show');
+      }
+
+      if(contactForm) {
+        contactForm.addEventListener('submit', function(e) {
+          e.preventDefault();
+          const userName = this.elements.name.value;
+          
+          openModal('Mensagem Enviada!', `Obrigado, ${userName}! Recebemos sua mensagem e entraremos em contato em breve.`);
+          
+          this.reset();
+        });
+      }
+      
+      if(modal) {
+        closeButton.addEventListener('click', closeModal);
+        modal.addEventListener('click', (e) => {
+            if(e.target === modal) {
+                closeModal();
+            }
+        });
+      }
+      
+      // --- 5. LÓGICA DO BOTÃO VOLTAR AO TOPO ---
+      const backToTopButton = document.querySelector('.back-to-top');
+      if (backToTopButton) {
+        window.addEventListener('scroll', () => {
+          backToTopButton.classList.toggle('show', window.scrollY > 400);
+        });
+      }
+
+      // --- 6. LÓGICA PARA SEÇÃO DE PLATAFORMA INTERATIVA ---
+      const platformItems = document.querySelectorAll('.platform-item');
+      const platformImages = document.querySelectorAll('.platform-image-wrapper img');
+
+      platformItems.forEach(item => {
+        item.addEventListener('mouseenter', () => {
+            platformItems.forEach(i => i.classList.remove('active'));
+            platformImages.forEach(img => img.classList.remove('active'));
+
+            item.classList.add('active');
+            const targetImageId = item.getAttribute('data-target');
+            document.getElementById(targetImageId).classList.add('active');
+        });
+      });
+    });
+  </script>
+</body>
+</html>

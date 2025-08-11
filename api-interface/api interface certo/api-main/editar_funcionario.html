@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FundVerso - Editar Usuário</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Estilos copiados da página de Cadastro para manter a consistência */
+        :root {
+            --azul-eletrico: #00aaff;
+            --azul-fundo-escuro: #0d1a2e;
+            --azul-fundo-medio: #1a293f;
+            --cinza-texto-claro: #cdd5e0;
+            --cinza-texto-medio: #a0aec0;
+            --branco: #ffffff;
+            --verde-sucesso: #28a745;
+            --vermelho-erro: #e53e3e;
+            --sombra-brilhante: 0 0 25px rgba(0, 170, 255, 0.3);
+            --radius-padrao: 12px;
+            --radius-card: 20px;
+        }
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--azul-fundo-escuro);
+            color: var(--cinza-texto-claro);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px 20px;
+            min-height: 100vh;
+        }
+        .background-glow {
+            position: fixed; top: 0; left: 0;
+            width: 100vw; height: 100vh;
+            background: radial-gradient(circle at 50% 50%, rgba(0, 170, 255, 0.1), transparent 40%);
+            pointer-events: none; z-index: -1;
+        }
+        .container { width: 100%; max-width: 500px; }
+        .form-card {
+            background-color: var(--azul-fundo-medio);
+            padding: 40px;
+            border-radius: var(--radius-card);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(0, 170, 255, 0.2);
+        }
+        h1 {
+            color: var(--branco); font-weight: 600;
+            text-align: center; margin-bottom: 30px; font-size: 2rem;
+        }
+        form { display: flex; flex-direction: column; gap: 20px; }
+        .form-group { display: flex; flex-direction: column; gap: 8px; }
+        label { font-weight: 500; font-size: 1rem; color: var(--cinza-texto-claro); }
+        input, select {
+            width: 100%; padding: 15px 20px;
+            border-radius: var(--radius-padrao);
+            border: 1px solid var(--azul-fundo-escuro);
+            background: var(--azul-fundo-escuro);
+            color: var(--cinza-texto-claro);
+            font-family: inherit; font-size: 1rem;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+        input::placeholder { color: var(--cinza-texto-medio); }
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--azul-eletrico);
+            box-shadow: 0 0 10px rgba(0, 170, 255, 0.3);
+        }
+        select {
+            appearance: none; -webkit-appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%23a0aec0' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat; background-position: right 1rem center; background-size: 1em;
+            cursor: pointer;
+        }
+        select option { background: var(--azul-fundo-escuro); color: var(--cinza-texto-claro); }
+        .form-actions {
+            display: flex; justify-content: space-between;
+            align-items: center; margin-top: 20px;
+            gap: 20px; flex-wrap: wrap;
+        }
+        .btn {
+            padding: 14px 30px; border: none;
+            border-radius: 50px; font-weight: 600;
+            font-size: 1rem; cursor: pointer;
+            transition: all 0.3s ease; text-decoration: none;
+            text-align: center; display: inline-block;
+            flex-grow: 1;
+        }
+        .cta-button {
+            background: var(--verde-sucesso); color: var(--branco);
+        }
+        .cta-button:hover {
+            transform: translateY(-5px) scale(1.05);
+        }
+        .btn-secondary {
+            background-color: transparent;
+            color: var(--cinza-texto-medio);
+            border: 1px solid var(--cinza-texto-medio);
+        }
+        .btn-secondary:hover {
+            background-color: var(--vermelho-erro);
+            border-color: var(--vermelho-erro);
+            color: var(--branco);
+            transform: translateY(-3px);
+        }
+        .msg-feedback {
+            position: fixed; top: 25px; right: 25px;
+            color: var(--branco); padding: 16px 22px;
+            border-radius: var(--radius-padrao);
+            background-color: var(--azul-fundo-medio);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.4);
+            font-weight: 500; z-index: 1000;
+            opacity: 0; transform: translateY(-20px);
+            pointer-events: none; transition: all 0.3s ease;
+            border-left: 5px solid;
+        }
+        .msg-feedback.show { opacity: 1; transform: translateY(0); }
+        .msg-feedback.success { border-color: var(--verde-sucesso); }
+        .msg-feedback.error { border-color: var(--vermelho-erro); }
+    </style>
+</head>
+<body>
+    <div class="background-glow"></div>
+
+    <main class="container">
+        <div class="form-card">
+            <h1>Editar Usuário</h1>
+            
+            <form id="formEdicaoUsuario">
+                <input type="hidden" id="userId">
+
+                <div class="form-group">
+                    <label for="nomeCompleto">Nome Completo</label>
+                    <input type="text" id="nomeCompleto" required>
+                </div>
+                <div class="form-group">
+                    <label for="email">E-mail</label>
+                    <input type="email" id="email" required>
+                </div>
+                <div class="form-group">
+                    <label for="senha">Nova Senha</label>
+                    <input type="password" id="senha" placeholder="Deixe em branco para não alterar">
+                </div>
+                <div class="form-group">
+                    <label for="cargo">Cargo</label>
+                    <select id="cargo" required>
+                        <option value="GERENTE">Gerente</option>
+                        <option value="FUNCIONARIO">Funcionário</option>
+                        <option value="ALMOXARIFE">Almoxarife</option>
+                    </select>
+                </div>
+
+                <div class="form-actions">
+                    <a href="lista_usuarios.html" class="btn btn-secondary">Cancelar</a>
+                    <button type="submit" class="btn cta-button">Salvar Alterações</button>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <div id="feedback" class="msg-feedback"></div>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const form = document.getElementById('formEdicaoUsuario');
+        const feedbackDiv = document.getElementById('feedback');
+
+        // Campos do formulário
+        const userIdInput = document.getElementById('userId');
+        const nomeInput = document.getElementById('nomeCompleto');
+        const emailInput = document.getElementById('email');
+        const senhaInput = document.getElementById('senha');
+        const cargoSelect = document.getElementById('cargo');
+
+        // 1. PEGAR O ID DO USUÁRIO DA URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const userId = urlParams.get('id');
+
+        const mostrarFeedback = (mensagem, tipo = 'success') => {
+            feedbackDiv.textContent = mensagem;
+            feedbackDiv.className = `msg-feedback ${tipo} show`;
+            setTimeout(() => { feedbackDiv.classList.remove('show'); }, 3000);
+        };
+
+        function carregarDadosUsuario() {
+            if (!userId) {
+                alert('ID de usuário não encontrado!');
+                window.location.href = 'lista_usuarios.html';
+                return;
+            }
+
+            const usuarios = JSON.parse(localStorage.getItem('usuarios')) || [];
+            const usuarioParaEditar = usuarios.find(user => user.id === userId);
+
+            if (!usuarioParaEditar) {
+                alert('Usuário não encontrado!');
+                window.location.href = 'lista_usuarios.html';
+                return;
+            }
+
+            // 2. PREENCHER O FORMULÁRIO COM OS DADOS DO USUÁRIO
+            userIdInput.value = usuarioParaEditar.id;
+            nomeInput.value = usuarioParaEditar.nome;
+            emailInput.value = usuarioParaEditar.email;
+            cargoSelect.value = usuarioParaEditar.cargo;
+        }
+
+        // 3. LÓGICA PARA SALVAR AS ALTERAÇÕES
+        form.addEventListener('submit', (event) => {
+            event.preventDefault();
+            
+            const id = userIdInput.value;
+            const nome = nomeInput.value.trim();
+            const email = emailInput.value.trim();
+            const novaSenha = senhaInput.value.trim();
+            const cargo = cargoSelect.value;
+            
+            let usuarios = JSON.parse(localStorage.getItem('usuarios')) || [];
+
+            // Usamos 'map' para criar um novo array com o usuário atualizado
+            const usuariosAtualizados = usuarios.map(user => {
+                if (user.id === id) {
+                    // Retorna o objeto do usuário com os dados atualizados
+                    return {
+                        ...user, // Mantém dados antigos como o ID
+                        nome: nome,
+                        email: email,
+                        cargo: cargo,
+                        // Se uma nova senha foi digitada, atualiza. Senão, mantém a antiga.
+                        senha: novaSenha ? novaSenha : user.senha 
+                    };
+                }
+                return user; // Para os outros usuários, retorna eles sem alteração
+            });
+
+            localStorage.setItem('usuarios', JSON.stringify(usuariosAtualizados));
+
+            mostrarFeedback('Usuário atualizado com sucesso!', 'success');
+
+            // Redireciona de volta para a lista após 2 segundos
+            setTimeout(() => {
+                window.location.href = 'lista_usuarios.html';
+            }, 2000);
+        });
+
+        // Carrega os dados do usuário assim que a página abre
+        carregarDadosUsuario();
+    });
+    </script>
+</body>
+</html>
